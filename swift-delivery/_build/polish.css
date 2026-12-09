@@ -145,3 +145,8 @@ html.js-motion .how [data-reveal-group] > *:not(.is-in) { transform: translate3d
 .grid-cols-5 > .col-span-3 > .grid { order: 3; }
 @media (max-width: 760px) { .export-wrapper .quote-lead { font-size: 22px !important; line-height: 1.25 !important; } }
 .export-wrapper .text-muted-foreground { color: #66594e; }
+.foot-row a { white-space: nowrap; }
+@media (max-width: 760px) {
+  .export-wrapper .hero-input { padding-right: 6px !important; }
+  .export-wrapper .hero-input button { font-size: 14px !important; padding: 8px 12px !important; flex: none; }
+}
