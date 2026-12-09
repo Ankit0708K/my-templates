@@ -1,0 +1,147 @@
+/* =====================================================================
+   Swift polish layer: centred fluid canvas, phone layout, 3D motion.
+   Everything that moves is gated on html.js-motion (reduced motion off).
+   ===================================================================== */
+html { background: var(--color-background, #fffdf8); }
+body { margin: 0; overflow-x: hidden; }
+.export-wrapper { width: 100% !important; overflow-x: clip; }
+html { scrollbar-color: var(--color-ink) var(--color-cream); }
+::-webkit-scrollbar { width: 11px; }
+::-webkit-scrollbar-track { background: var(--color-cream); }
+::-webkit-scrollbar-thumb { background: var(--color-ink); border-radius: 99px; border: 3px solid var(--color-cream); }
+input, textarea { caret-color: var(--color-primary); }
+a { text-underline-offset: 3px; }
+
+/* how-it-works: step icon inside the ink square */
+.step-ic { display: inline-flex; color: var(--color-lime); }
+.step-ic svg { width: 18px; height: 18px; }
+
+/* scroll progress inside the sticky nav: a route that fills as you read */
+.nav-bar { position: relative; }
+.route-progress { position: absolute; left: 20px; right: 20px; bottom: 6px; height: 3px; border-radius: 99px; background: rgba(255,255,255,.12); pointer-events: none; }
+.route-progress i { position: absolute; inset: 0 auto 0 0; width: 100%; border-radius: inherit; background: var(--color-primary); transform-origin: 0 50%; transform: scaleX(var(--p, 0)); }
+.route-progress b { position: absolute; top: 50%; left: 0; width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border-radius: 50%; background: var(--color-lime); box-shadow: 0 0 0 2px var(--color-ink); transform: translateX(calc(var(--p, 0) * var(--w, 0px))); }
+
+/* ---------- motion: hero headline words flip up in 3D -------------------- */
+.hero-title { perspective: 900px; }
+.hero-title .w { display: inline-block; white-space: nowrap; }
+html.js-motion .hero-title .w {
+  transform-origin: 50% 100%;
+  animation: swift-word .95s cubic-bezier(.22, 1, .36, 1) both;
+  animation-delay: calc(var(--i, 0) * 75ms + 150ms);
+}
+@keyframes swift-word { from { opacity: 0; transform: translate3d(0, .5em, 0) rotateX(-75deg); } to { opacity: 1; transform: none; } }
+html.js-motion .hero-title .w.stamp { animation-name: swift-stamp; animation-duration: .8s; }
+@keyframes swift-stamp {
+  0% { opacity: 0; transform: translate3d(0, -.3em, 0) scale(1.5) rotate(-10deg); }
+  60% { opacity: 1; transform: scale(.94) rotate(1deg); }
+  100% { opacity: 1; transform: none; }
+}
+
+/* ---------- motion: hero world lands flat as you scroll ----------------- */
+.scene-tilt { perspective: 1600px; }
+.scene-tilt > [data-scene3d] { transform-style: preserve-3d; }
+.scene-tilt-inner { transform-origin: 50% 100%; will-change: transform; }
+.courier-dot { transform-box: fill-box; transform-origin: center; }
+
+/* ---------- motion: section entrances, card flips ----------------------- */
+html.js-motion .svc-grid > *:not(.is-in) { transform: perspective(900px) translate3d(0, 46px, 0) rotateX(22deg); transform-origin: 50% 100%; }
+html.js-motion .svc-grid > * { transition: opacity .8s cubic-bezier(.22,1,.36,1), transform .8s cubic-bezier(.22,1,.36,1); }
+html.js-motion .price-grid > *:not(.is-in) { transform: perspective(1200px) translate3d(0, 30px, 0) rotateY(-10deg); }
+html.js-motion .how [data-reveal-group] > *:not(.is-in) { transform: translate3d(-28px, 0, 0); }
+
+/* hover craft (fine pointers) */
+@media (hover: hover) and (pointer: fine) {
+  html.js-motion .how [data-reveal-group] > .is-in { transition: transform .35s cubic-bezier(.34,1.45,.64,1), box-shadow .35s ease; }
+  html.js-motion .how [data-reveal-group] > .is-in:hover { transform: translate3d(-3px, -3px, 0); box-shadow: 6px 6px 0 var(--color-ink); }
+  html.js-motion .price-grid > .is-in { transition: transform .45s cubic-bezier(.34,1.45,.64,1); }
+  html.js-motion .price-grid > .is-in:not(.price-calc):hover { transform: translate3d(0, -6px, 0); }
+  html.js-motion [data-magnetic] { transition: transform .35s cubic-bezier(.34,1.45,.64,1); }
+  html.js-motion .svc-grid img, html.js-motion [data-tilt] [data-icon] { transition: transform .4s cubic-bezier(.34,1.45,.64,1); }
+  html.js-motion [data-tilt]:hover [data-icon] { transform: translateZ(0) rotate(-8deg) scale(1.12); }
+}
+
+/* ---------- layout: tablet ---------------------------------------------- */
+@media (max-width: 1100px) {
+  .svc-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  .price-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  .price-calc { grid-column: 1 / -1; border-right: 0 !important; border-bottom: 2px solid var(--color-ink); }
+  .grid-cols-5 { grid-template-columns: minmax(0, 1fr) !important; }
+  .grid-cols-5 > .col-span-3, .grid-cols-5 > .col-span-2 { grid-column: 1 / -1 !important; }
+  .how { flex-direction: column; }
+  .how-side { width: 100% !important; }
+  .cta { flex-direction: column; align-items: flex-start !important; gap: 24px; }
+  .foot-row { flex-wrap: wrap; }
+  [data-nav] .swift-input--nav { width: 110px; }
+  .scene-hub { width: 200px !important; }
+  .scene-track { width: 240px !important; }
+}
+@media (max-width: 900px) {
+  [data-nav] .flex.items-center.gap-6 { display: none !important; }
+  .grid.grid-cols-2.gap-4[data-reveal-group] { grid-template-columns: minmax(0, 1fr) !important; }
+}
+
+/* ---------- layout: phone ----------------------------------------------- */
+@media (max-width: 760px) {
+  .export-wrapper .px-8 { padding-left: 16px !important; padding-right: 16px !important; }
+  .export-wrapper .p-10 { padding: 24px !important; }
+  .export-wrapper .p-8 { padding: 20px !important; }
+  .export-wrapper .px-10 { padding-left: 24px !important; padding-right: 24px !important; }
+  .export-wrapper .text-4xl { font-size: 30px !important; line-height: 1.1 !important; }
+  .export-wrapper .text-3xl { font-size: 26px !important; }
+  .hero-title { font-size: clamp(40px, 11.5vw, 60px) !important; }
+  .hero-title .w.stamp > span { padding-left: 10px !important; padding-right: 10px !important; }
+  .hero-cta { flex-direction: column; align-items: stretch !important; }
+  .hero-cta > * { width: 100% !important; justify-content: center; }
+  .hero-input { justify-content: space-between !important; }
+  .hero-trust { flex-wrap: wrap; gap: 10px 18px !important; }
+  [data-nav] .bg-white\/10 { display: none !important; }
+  .scene-row { flex-direction: column; align-items: stretch !important; min-height: 0 !important; padding: 16px !important; gap: 16px; }
+  .scene-row > * { width: 100% !important; transform: none !important; }
+  .scene-hub, [data-scene3d] > svg { display: none !important; }
+  .scene-row > [data-layer="1"] { order: 2; }
+  .scene-row > [data-layer="1"] > .w-full { border-radius: 10px !important; padding: 10px 14px !important; }
+  .scene-row > [data-layer="1"] > .w-full > .flex.gap-2:first-child { display: none !important; }
+  .scene-row > [data-layer="1"] > .w-full { justify-content: center !important; }
+  .scene-row > [data-layer="1"] > .flex.items-end { gap: 10px !important; }
+  .scene-row img.w-28 { width: 84px !important; height: 84px !important; }
+  .scene-row img.w-40 { width: 120px !important; height: 96px !important; }
+  .scene-row img.w-24 { width: 70px !important; height: 70px !important; }
+  .grid.grid-cols-4.divide-x-2 { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  .grid.grid-cols-4.divide-x-2 > * { padding: 16px !important; border-top: 2px solid rgba(255,255,255,.1); }
+  .svc-grid, .price-grid { grid-template-columns: minmax(0, 1fr) !important; }
+  .svc-head { flex-direction: column; align-items: flex-start !important; gap: 16px; }
+  .grid-cols-5 .grid.grid-cols-2 { grid-template-columns: minmax(0, 1fr) !important; }
+  .foot-row { flex-direction: column; }
+  .foot-offer { width: 100% !important; }
+  .foot-row > div:nth-child(2) { gap: 28px !important; flex-wrap: wrap; }
+  .cta > .flex { flex-wrap: wrap; }
+  .how-side > div { padding: 18px !important; }
+  .how .flex.gap-3.mt-6 { flex-wrap: wrap; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .route-progress b, .route-progress i { transition: none; }
+}
+
+/* reviews: filled stars read as a rating, outlines read as empty */
+.grid-cols-5 [data-icon="star"] svg, .grid-cols-5 [data-icon="star"] svg * { fill: var(--color-primary); color: var(--color-primary); stroke: var(--color-primary); }
+.quote-lead { font-family: var(--font-headings); }
+
+/* ---------- readability + contrast (AA) --------------------------------- */
+.export-wrapper .text-xs:not([data-scene3d] .text-xs):not(.how-side .text-xs) { font-size: 13px; }
+.export-wrapper .text-sm:not([data-scene3d] .text-sm):not(.how-side .text-sm) { font-size: 16px; }
+.export-wrapper p.text-sm, .export-wrapper p .text-sm, .export-wrapper [data-tilt] p { font-size: 16px; line-height: 1.55; }
+/* white on Swift orange is 3.3:1; ink on orange is AA and matches the ink borders */
+.export-wrapper button.bg-primary, .foot-offer, .foot-offer .text-white { color: var(--color-ink) !important; }
+.export-wrapper .text-primary { color: #c23a00; }
+.export-wrapper .bg-ink .text-primary, .export-wrapper .text-white .text-primary { color: var(--color-primary); }
+.cta { color: var(--color-ink) !important; }
+.cta .text-white\/80 { color: rgba(26, 18, 11, .86) !important; }
+.cta .bg-white\/10 { background: rgba(255, 255, 255, .16) !important; }
+/* the rating follows the quote it summarises */
+.grid-cols-5 > .col-span-3 { display: flex; flex-direction: column; }
+.grid-cols-5 > .col-span-3 > .quote-lead { order: 1; margin-top: 0; }
+.grid-cols-5 > .col-span-3 > .flex.items-center.gap-1 { order: 2; margin-top: 18px; }
+.grid-cols-5 > .col-span-3 > .grid { order: 3; }
+@media (max-width: 760px) { .export-wrapper .quote-lead { font-size: 22px !important; line-height: 1.25 !important; } }
+.export-wrapper .text-muted-foreground { color: #66594e; }
